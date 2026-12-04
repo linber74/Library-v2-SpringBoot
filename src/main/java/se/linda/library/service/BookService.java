@@ -3,13 +3,14 @@ package se.linda.library.service;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import se.linda.library.exception.DuplicateItemException;
 import se.linda.library.exception.ItemNotFoundException;
 import se.linda.library.model.entity.Book;
 import se.linda.library.model.enums.BookFormat;
 import se.linda.library.model.enums.FanficType;
 import se.linda.library.repository.BookRepository;
 
-import java.util.List;
+import java.util.*;
 
 
 @Service
@@ -100,5 +101,43 @@ public class BookService {
 
     public List<String> getAllFandoms(){
         return bookRepository.findDistinctFandoms();
+    }
+
+    public void checkNotDuplicate(String title, Collection<String> authors, BookFormat bookFormat){
+        String newTitle = normalize(title);
+        Set<String> newAuthor = normalizeAll(authors);
+
+        List<Book> existingBooks = bookRepository.findByBookFormat(bookFormat);
+
+        for (Book book : existingBooks) {
+            if (normalize(book.getTitle()).equals(newTitle) && normalizeAll(book.getAuthor()).equals(newAuthor)) {
+                log.warn("Duplicate book found, existing id: {}", book.getId());
+                throw new DuplicateItemException("Book already exists (id " + book.getId() + ")");
+            }
+        }
+    }
+
+    //small help methods
+    private static String normalize(String text){
+        if (text == null){
+            return "";
+        }
+        return text.trim()
+                .replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private static Set<String> normalizeAll(Collection<String> listText ){
+        if (listText == null) {
+            return Collections.emptySet();
+        }
+        Set<String> result = new HashSet<>();
+        for (String text : listText) {
+            String n = normalize(text);
+            if(!n.isBlank()){
+                result.add(n);
+            }
+        }
+        return result;
     }
 }

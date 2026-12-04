@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import se.linda.library.exception.DuplicateItemException;
 import se.linda.library.exception.ItemNotFoundException;
 import se.linda.library.model.entity.Book;
 import se.linda.library.model.enums.BookFormat;
@@ -15,8 +16,7 @@ import se.linda.library.repository.BookRepository;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -32,6 +32,7 @@ public class BookServiceTest {
     private Book testBook;
     private Book testBook2;
     private Book testBook3;
+    private Book testBook4;
     List<Book> testAllBooks;
 
     @BeforeEach
@@ -55,6 +56,12 @@ public class BookServiceTest {
         testBook3.setFanficType(FanficType.CANON);
         testBook3.setFandom(List.of("Harry Potter"));
 
+        testBook4 = new Book();
+        testBook4.setId(4L);
+        testBook4.setTitle("Good Omens");
+        testBook4.setAuthor(List.of("Pratchett", "Gaiman" ));
+        testBook4.setBookFormat(BookFormat.PRINT_BOOK);
+
         testAllBooks = List.of(testBook, testBook2, testBook3);
     }
 
@@ -64,8 +71,8 @@ public class BookServiceTest {
 
         Book result = bookService.save(testBook);
 
-        assertEquals(testBook.getTitle(),  result.getTitle());
-        verify (bookRepository).save(testBook);
+        assertEquals(testBook.getTitle(), result.getTitle());
+        verify(bookRepository).save(testBook);
     }
 
     @Test
@@ -128,7 +135,7 @@ public class BookServiceTest {
     public void searchByBookFormat_shouldReturnBooks_whenBookFormatIsValid() {
 
         when(bookRepository.findByBookFormat(BookFormat.EBOOK))
-        .thenReturn(List.of(testBook2));
+                .thenReturn(List.of(testBook2));
 
         List<Book> result = bookService.searchByBookFormat(BookFormat.EBOOK);
         assertEquals(1, result.size());
@@ -144,7 +151,7 @@ public class BookServiceTest {
     public void searchByFanficType_shouldReturnBooks_whenFanficTypeIsValid() {
 
         when(bookRepository.findByFanficType(FanficType.CANON))
-        .thenReturn(List.of(testBook3));
+                .thenReturn(List.of(testBook3));
 
         List<Book> result = bookService.searchByFanficType(FanficType.CANON);
         assertEquals(1, result.size());
@@ -201,5 +208,55 @@ public class BookServiceTest {
         when(bookRepository.findDistinctFandoms()).thenReturn(List.of());
         List<String> result = bookService.getAllFandoms();
         assertEquals(0, result.size());
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldThrow_whenSameTitleAuthorAndFormat() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldThrow_whenTitleHasDifferentCaseAndSpaces() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate(" the Hobbit", List.of("tolkien"), BookFormat.PRINT_BOOK) );
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldNotThrow_whenAuthorIsDifferent() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Astrid Lindgren"), BookFormat.PRINT_BOOK ));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldThrow_whenAuthorsAreInDifferentOrder() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook4));
+        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("Good Omens", List.of("Gaiman", "Pratchett"), BookFormat.PRINT_BOOK));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldNotThrow_whenFormatIsDifferent() {
+        when(bookRepository.findByBookFormat(BookFormat.EBOOK)).thenReturn(List.of());
+        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.EBOOK));
+        verify(bookRepository, never()).findByBookFormat(BookFormat.PRINT_BOOK);
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldNotThrow_whenNoBooksExist() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of());
+        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+    }
+
+    @Test
+    public void checkNotDuplicate_exceptionMessage_shouldContainExistingBookId() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        DuplicateItemException exception = assertThrows(DuplicateItemException.class, ()->bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+        assertTrue(exception.getMessage().contains("id 1"));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldHandleBooksWithoutAuthors(){
+        when(bookRepository.findByBookFormat(BookFormat.FANFICTION)).thenReturn(List.of(testBook3));
+        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("A Fanfic Story", List.of(), BookFormat.FANFICTION));
     }
 }
