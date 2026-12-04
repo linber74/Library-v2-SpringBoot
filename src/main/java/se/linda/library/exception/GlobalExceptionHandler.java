@@ -17,6 +17,11 @@ public class GlobalExceptionHandler {
         return buildResponse(ex.getMessage(), 400);
     }
 
+    @ExceptionHandler(DuplicateItemException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateItem(DuplicateItemException ex){
+        return buildResponse(ex.getMessage(), 409);
+    }
+
     private ResponseEntity<ErrorResponse> buildResponse (String message, int status){
         ErrorResponse error = new ErrorResponse(message, status);
         return ResponseEntity.status(status).body(error);
