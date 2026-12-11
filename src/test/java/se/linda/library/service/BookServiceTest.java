@@ -59,7 +59,7 @@ public class BookServiceTest {
         testBook4 = new Book();
         testBook4.setId(4L);
         testBook4.setTitle("Good Omens");
-        testBook4.setAuthor(List.of("Pratchett", "Gaiman" ));
+        testBook4.setAuthor(List.of("Pratchett", "Gaiman"));
         testBook4.setBookFormat(BookFormat.PRINT_BOOK);
 
         testAllBooks = List.of(testBook, testBook2, testBook3);
@@ -213,50 +213,76 @@ public class BookServiceTest {
     @Test
     public void checkNotDuplicate_shouldThrow_whenSameTitleAuthorAndFormat() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
-        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+        assertThrows(DuplicateItemException.class, () -> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
     }
 
     @Test
     public void checkNotDuplicate_shouldThrow_whenTitleHasDifferentCaseAndSpaces() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
-        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate(" the Hobbit", List.of("tolkien"), BookFormat.PRINT_BOOK) );
+        assertThrows(DuplicateItemException.class, () -> bookService.checkNotDuplicate(" the Hobbit", List.of("tolkien"), BookFormat.PRINT_BOOK));
     }
 
     @Test
     public void checkNotDuplicate_shouldNotThrow_whenAuthorIsDifferent() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
-        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Astrid Lindgren"), BookFormat.PRINT_BOOK ));
+        assertDoesNotThrow(() -> bookService.checkNotDuplicate("The Hobbit", List.of("Astrid Lindgren"), BookFormat.PRINT_BOOK));
     }
 
     @Test
     public void checkNotDuplicate_shouldThrow_whenAuthorsAreInDifferentOrder() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook4));
-        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("Good Omens", List.of("Gaiman", "Pratchett"), BookFormat.PRINT_BOOK));
+        assertThrows(DuplicateItemException.class, () -> bookService.checkNotDuplicate("Good Omens", List.of("Gaiman", "Pratchett"), BookFormat.PRINT_BOOK));
     }
 
     @Test
     public void checkNotDuplicate_shouldNotThrow_whenFormatIsDifferent() {
         when(bookRepository.findByBookFormat(BookFormat.EBOOK)).thenReturn(List.of());
-        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.EBOOK));
+        assertDoesNotThrow(() -> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.EBOOK));
         verify(bookRepository, never()).findByBookFormat(BookFormat.PRINT_BOOK);
     }
 
     @Test
     public void checkNotDuplicate_shouldNotThrow_whenNoBooksExist() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of());
-        assertDoesNotThrow(()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+        assertDoesNotThrow(() -> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
     }
 
     @Test
     public void checkNotDuplicate_exceptionMessage_shouldContainExistingBookId() {
         when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
-        DuplicateItemException exception = assertThrows(DuplicateItemException.class, ()->bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
+        DuplicateItemException exception = assertThrows(DuplicateItemException.class, () -> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK));
         assertTrue(exception.getMessage().contains("id 1"));
     }
 
     @Test
-    public void checkNotDuplicate_shouldHandleBooksWithoutAuthors(){
+    public void checkNotDuplicate_shouldHandleBooksWithoutAuthors() {
         when(bookRepository.findByBookFormat(BookFormat.FANFICTION)).thenReturn(List.of(testBook3));
-        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("A Fanfic Story", List.of(), BookFormat.FANFICTION));
+        assertThrows(DuplicateItemException.class, () -> bookService.checkNotDuplicate("A Fanfic Story", List.of(), BookFormat.FANFICTION));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldNotThrow_whenOnlyMatchIsTheBookBeingEdited() {
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        assertDoesNotThrow(() -> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK, 1L));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldThrow_whenMatchIsAnotherBook (){
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook));
+        assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK, 99L));
+    }
+
+    @Test
+    public void checkNotDuplicate_shouldThrow_whenAnotherCopyExistsBesideTheEditedBook() {
+        Book newCopy = new Book();
+        newCopy.setId(6L);
+        newCopy.setTitle("The Hobbit");
+        newCopy.setAuthor(List.of("Tolkien"));
+        newCopy.setBookFormat(BookFormat.PRINT_BOOK);
+
+        when(bookRepository.findByBookFormat(BookFormat.PRINT_BOOK)).thenReturn(List.of(testBook, newCopy));
+        DuplicateItemException exception = assertThrows(DuplicateItemException.class, ()-> bookService.checkNotDuplicate("The Hobbit", List.of("Tolkien"), BookFormat.PRINT_BOOK, 1L));
+        assertTrue(exception.getMessage().contains("id 6"));
+
     }
 }

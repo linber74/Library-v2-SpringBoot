@@ -104,13 +104,19 @@ public class BookService {
     }
 
     public void checkNotDuplicate(String title, Collection<String> authors, BookFormat bookFormat){
+        checkNotDuplicate(title, authors, bookFormat, null);
+    }
+
+    public void checkNotDuplicate(String title, Collection<String> authors, BookFormat bookFormat, Long excludedId){
         String newTitle = normalize(title);
         Set<String> newAuthor = normalizeAll(authors);
-
         List<Book> existingBooks = bookRepository.findByBookFormat(bookFormat);
 
         for (Book book : existingBooks) {
-            if (normalize(book.getTitle()).equals(newTitle) && normalizeAll(book.getAuthor()).equals(newAuthor)) {
+            if(excludedId != null && excludedId.equals(book.getId())){
+                continue;
+            }
+            if(normalize(book.getTitle()).equals(newTitle) && normalizeAll(book.getAuthor()).equals(newAuthor)){
                 log.warn("Duplicate book found, existing id: {}", book.getId());
                 throw new DuplicateItemException("Book already exists (id " + book.getId() + ")");
             }
