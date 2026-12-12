@@ -97,4 +97,10 @@ public class BookController {
     public List<String> getAllFandoms() {
         return bookService.getAllFandoms();
     }
+
+    @PutMapping("/{id}")
+    public BookResponse update(@PathVariable Long id, @Valid @RequestBody BookRequest request, @RequestParam(defaultValue = "false") boolean allowDuplicate) {
+        Book saved = bookService.update(id,request,allowDuplicate);
+        return bookMapper.toResponse(saved);
+    }
 }

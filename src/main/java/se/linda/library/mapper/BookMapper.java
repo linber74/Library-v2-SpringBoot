@@ -7,34 +7,20 @@ import se.linda.library.model.detail.SeriesInfo;
 import se.linda.library.model.detail.Universe;
 import se.linda.library.model.entity.Book;
 import se.linda.library.model.enums.ItemType;
-import se.linda.library.repository.SeriesInfoRepository;
-import se.linda.library.repository.UniverseRepository;
 
 @Component
 public class BookMapper {
 
-    private final SeriesInfoRepository seriesInfoRepository;
-    private final UniverseRepository universeRepository;
+    private final SeriesUniverseResolver resolver;
 
-    public BookMapper(SeriesInfoRepository seriesInfoRepository, UniverseRepository universeRepository) {
-        this.seriesInfoRepository = seriesInfoRepository;
-        this.universeRepository = universeRepository;
+    public BookMapper(SeriesUniverseResolver resolver) {
+        this.resolver = resolver;
     }
 
     public Book toEntity (BookRequest request){
-        SeriesInfo seriesInfo = null;
+        SeriesInfo seriesInfo = resolver.resolveSeries(request.seriesName());
 
-        if (request.seriesName() != null){
-
-            seriesInfo = seriesInfoRepository.findById(request.seriesName())
-                    .orElseGet(() -> seriesInfoRepository.save(new SeriesInfo(request.seriesName())));
-        }
-
-        Universe universe = null;
-        if (request.universeName() != null){
-            universe = universeRepository.findById(request.universeName())
-                    .orElseGet(() -> universeRepository.save(new Universe(request.universeName())));
-        }
+        Universe universe = resolver.resolveUniverse(request.universeName());
 
         Book book = new Book();
         book.setTitle(request.title());
@@ -66,5 +52,19 @@ public class BookMapper {
         return new BookResponse(book.getId(), book.getTitle(),
                 book.getGenre(), book.getLanguage(), seriesName, seriesPartNumber, book.getAuthor(),
                 book.getBookFormat(), book.getFanficType(), book.getFandom(), universe, book.getSynopsis());
+    }
+
+    public void updateEntity (Book book, BookRequest request){
+        book.setTitle(request.title());
+        book.setGenre(request.genre());
+        book.setLanguage(request.language());
+        book.setSeriesInfo(resolver.resolveSeries(request.seriesName()));
+        book.setPartNumber(request.seriesPartNumber());
+        book.setAuthor(request.author());
+        book.setBookFormat(request.bookFormat());
+        book.setFanficType(request.fanficType());
+        book.setFandom(request.fandom());
+        book.setUniverse(resolver.resolveUniverse(request.universeName()));
+        book.setSynopsis(request.synopsis());
     }
 }
