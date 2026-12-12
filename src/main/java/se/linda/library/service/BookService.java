@@ -3,8 +3,10 @@ package se.linda.library.service;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import se.linda.library.dto.request.BookRequest;
 import se.linda.library.exception.DuplicateItemException;
 import se.linda.library.exception.ItemNotFoundException;
+import se.linda.library.mapper.BookMapper;
 import se.linda.library.model.entity.Book;
 import se.linda.library.model.enums.BookFormat;
 import se.linda.library.model.enums.FanficType;
@@ -19,9 +21,11 @@ import java.util.*;
 public class BookService {
 
     final BookRepository bookRepository;
+    final BookMapper bookMapper;
 
-    public BookService(BookRepository bookRepository) {
+    public BookService(BookRepository bookRepository, BookMapper bookMapper) {
         this.bookRepository = bookRepository;
+        this.bookMapper = bookMapper;
     }
 
     public Book save (Book book){
@@ -121,6 +125,17 @@ public class BookService {
                 throw new DuplicateItemException("Book already exists (id " + book.getId() + ")");
             }
         }
+    }
+
+    public Book update(Long id, BookRequest request, boolean allowDuplicate){
+        Book book = getById(id);
+
+        if(!allowDuplicate){
+            checkNotDuplicate(request.title(), request.author(), request.bookFormat(), id);
+        }
+
+        bookMapper.updateEntity(book, request);
+        return bookRepository.save(book);
     }
 
     //small help methods
