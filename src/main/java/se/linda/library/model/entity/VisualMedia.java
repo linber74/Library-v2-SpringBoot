@@ -10,7 +10,7 @@ import se.linda.library.model.enums.TranslationInfo;
 import java.util.List;
 
 @Entity
-@Table (name = "visualmedia")
+@Table(name = "visualmedia")
 @NoArgsConstructor
 @Getter
 @Setter
@@ -20,7 +20,7 @@ public abstract class VisualMedia extends LibraryItem {
 
     @ElementCollection
     @CollectionTable(name = "visualmedia_actors", joinColumns = @JoinColumn(name = "visualmediaId"))
-    @Column (name = "actorName")
+    @Column(name = "actorName")
     private List<String> actors;
 
     @Enumerated(EnumType.STRING)
@@ -40,7 +40,9 @@ public abstract class VisualMedia extends LibraryItem {
             sb.append("Director: Unknown\n");
         }
 
-        if (!getActors().isEmpty()){sb.append("Actors: ").append(getActors()).append("\n");}
+        if (actors != null && !actors.isEmpty()) {
+            sb.append("Actors: ").append(actors).append("\n");
+        }
 
         sb.append("Genre: ").append(getGenre()).append("\n");
 
