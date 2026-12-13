@@ -13,26 +13,16 @@ import se.linda.library.repository.UniverseRepository;
 @Component
 public class FilmMapper {
 
-    private final SeriesInfoRepository seriesInfoRepository;
-    private final UniverseRepository universeRepository;
+   private final SeriesUniverseResolver resolver;
 
-    public FilmMapper(SeriesInfoRepository seriesInfoRepository, UniverseRepository universeRepository) {
-        this.seriesInfoRepository = seriesInfoRepository;
-        this.universeRepository = universeRepository;
+    public FilmMapper(SeriesUniverseResolver resolver) {
+        this.resolver = resolver;
     }
 
     public Film toEntity(FilmRequest request){
-        SeriesInfo seriesInfo = null;
-        if (request.seriesName() != null){
-            seriesInfo = seriesInfoRepository.findById(request.seriesName())
-                    .orElseGet(() -> seriesInfoRepository.save(new SeriesInfo(request.seriesName())));
-        }
+        SeriesInfo seriesInfo = resolver.resolveSeries(request.seriesName());
 
-        Universe universe = null;
-        if (request.universeName() != null){
-            universe = universeRepository.findById(request.universeName())
-                    .orElseGet(() -> universeRepository.save(new Universe(request.universeName())));
-        }
+        Universe universe = resolver.resolveUniverse(request.universeName());
 
         Film film = new Film();
         film.setTitle(request.title());
