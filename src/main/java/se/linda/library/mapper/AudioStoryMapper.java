@@ -6,24 +6,19 @@ import se.linda.library.dto.response.AudioStoryResponse;
 import se.linda.library.model.detail.Universe;
 import se.linda.library.model.entity.AudioStory;
 import se.linda.library.model.enums.ItemType;
-import se.linda.library.repository.UniverseRepository;
 
 @Component
 public class AudioStoryMapper {
 
-    private final UniverseRepository universeRepository;
+    private final SeriesUniverseResolver resolver;
 
-    public AudioStoryMapper(UniverseRepository universeRepository) {
-        this.universeRepository = universeRepository;
+    public AudioStoryMapper(SeriesUniverseResolver resolver){
+        this.resolver = resolver;
     }
 
     public AudioStory toEntity (AudioStoryRequest request) {
 
-        Universe universe = null;
-        if (request.universeName() != null){
-            universe = universeRepository.findById(request.universeName())
-                    .orElseGet(() -> universeRepository.save(new Universe(request.universeName())));
-        }
+        Universe universe = resolver.resolveUniverse(request.universeName());
 
         AudioStory audioStory = new AudioStory();
         audioStory.setTitle(request.title());

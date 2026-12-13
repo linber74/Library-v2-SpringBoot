@@ -6,24 +6,19 @@ import se.linda.library.dto.response.ShortDramaResponse;
 import se.linda.library.model.detail.Universe;
 import se.linda.library.model.entity.ShortDrama;
 import se.linda.library.model.enums.ItemType;
-import se.linda.library.repository.UniverseRepository;
 
 @Component
 public class ShortDramaMapper {
 
-    private final UniverseRepository universeRepository;
+    private final SeriesUniverseResolver resolver;
 
-    public ShortDramaMapper(UniverseRepository universeRepository) {
-        this.universeRepository = universeRepository;
+    public ShortDramaMapper(SeriesUniverseResolver resolver) {
+        this.resolver = resolver;
     }
 
     public ShortDrama toEntity (ShortDramaRequest request) {
 
-        Universe universe = null;
-        if (request.universeName() != null){
-            universe = universeRepository.findById(request.universeName())
-                    .orElseGet(() -> universeRepository.save(new Universe(request.universeName())));
-        }
+        Universe universe = resolver.resolveUniverse(request.universeName());
 
         ShortDrama shortDrama = new ShortDrama();
         shortDrama.setTitle(request.title());
