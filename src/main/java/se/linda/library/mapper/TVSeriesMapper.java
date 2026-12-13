@@ -7,33 +7,21 @@ import se.linda.library.model.detail.SeriesInfo;
 import se.linda.library.model.detail.Universe;
 import se.linda.library.model.entity.TVSeries;
 import se.linda.library.model.enums.ItemType;
-import se.linda.library.repository.SeriesInfoRepository;
-import se.linda.library.repository.UniverseRepository;
 
 @Component
 public class TVSeriesMapper {
 
-    private final SeriesInfoRepository seriesInfoRepository;
-    private final UniverseRepository universeRepository;
+    private final SeriesUniverseResolver resolver;
 
-    public TVSeriesMapper(SeriesInfoRepository seriesInfoRepository, UniverseRepository universeRepository) {
-        this.seriesInfoRepository = seriesInfoRepository;
-        this.universeRepository = universeRepository;
+    public TVSeriesMapper(SeriesUniverseResolver resolver) {
+        this.resolver = resolver;
     }
 
 
     public TVSeries toEntity (TVSeriesRequest request) {
-        SeriesInfo seriesInfo = null;
-        if (request.seriesName() != null) {
-            seriesInfo = seriesInfoRepository.findById(request.seriesName())
-                    .orElseGet(() -> seriesInfoRepository.save(new SeriesInfo(request.seriesName())));
-        }
+        SeriesInfo seriesInfo = resolver.resolveSeries(request.seriesName());
 
-        Universe universe = null;
-        if (request.universeName() != null){
-            universe = universeRepository.findById(request.universeName())
-                    .orElseGet(() -> universeRepository.save(new Universe(request.universeName())));
-        }
+        Universe universe = resolver.resolveUniverse(request.universeName());
 
         TVSeries tvSeries = new TVSeries();
         tvSeries.setTitle(request.title());
