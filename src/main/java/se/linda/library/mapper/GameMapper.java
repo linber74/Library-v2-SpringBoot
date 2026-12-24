@@ -37,14 +37,10 @@ public class GameMapper {
     }
 
     public GameResponse toResponse(Game game) {
-        String seriesName = game.getSeriesInfo()  != null
-                ? game.getSeriesInfo().getSeriesName()
-                : null;
+        String seriesName = ItemMapping.seriesNameOf(game);
         Integer seriesPartNumber = game.getPartNumber();
 
-        String universe = game.getUniverse() != null
-                ? game.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(game);
 
         return new GameResponse(game.getId(), game.getTitle(),
                 game.getGenre(), game.getLanguage(),

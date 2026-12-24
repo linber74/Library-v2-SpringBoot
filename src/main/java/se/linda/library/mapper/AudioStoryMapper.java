@@ -36,11 +36,9 @@ public class AudioStoryMapper {
     }
 
     public AudioStoryResponse toResponse (AudioStory story) {
-        String seriesName = story.getSeriesInfo() != null ? story.getSeriesInfo().getSeriesName() : null;
+        String seriesName = ItemMapping.seriesNameOf(story);
         Integer seriesPartNumber = story.getPartNumber();
-        String universe = story.getUniverse() != null
-                ? story.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(story);
 
         return new AudioStoryResponse(
                 story.getId(),

@@ -36,12 +36,10 @@ public class ShortDramaMapper {
     }
 
     public ShortDramaResponse toResponse(ShortDrama drama) {
-        String seriesName = drama.getSeriesInfo() != null ? drama.getSeriesInfo().getSeriesName() : null;
+        String seriesName = ItemMapping.seriesNameOf(drama);
         Integer seriesPartNumber = drama.getPartNumber();
 
-        String universe = drama.getUniverse() != null
-                ? drama.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(drama);
 
         return new ShortDramaResponse(
                 drama.getId(),
