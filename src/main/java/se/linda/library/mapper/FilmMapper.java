@@ -42,14 +42,10 @@ public class FilmMapper {
     }
 
     public FilmResponse toResponse(Film film){
-        String seriesName = film.getSeriesInfo() != null
-                ? film.getSeriesInfo().getSeriesName()
-                : null;
+        String seriesName = ItemMapping.seriesNameOf(film);
         Integer seriesPartNumber = film.getPartNumber();
 
-        String universe = film.getUniverse() != null
-                ? film.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(film);
 
         return new FilmResponse(film.getId(), film.getTitle(),
                 film.getGenre(), film.getLanguage(), seriesName, seriesPartNumber,
