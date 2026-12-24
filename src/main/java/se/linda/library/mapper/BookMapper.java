@@ -40,14 +40,10 @@ public class BookMapper {
     }
 
     public BookResponse toResponse (Book book){
-        String seriesName = book.getSeriesInfo() != null
-                ? book.getSeriesInfo().getSeriesName()
-                :null;
+        String seriesName = ItemMapping.seriesNameOf(book);
         Integer seriesPartNumber = book.getPartNumber();
 
-        String universe = book.getUniverse() != null
-                ? book.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(book);
 
         return new BookResponse(book.getId(), book.getTitle(),
                 book.getGenre(), book.getLanguage(), seriesName, seriesPartNumber, book.getAuthor(),
