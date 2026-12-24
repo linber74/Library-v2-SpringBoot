@@ -17,7 +17,7 @@ public class ShortDramaMapper {
         this.resolver = resolver;
     }
 
-    public ShortDrama toEntity (ShortDramaRequest request) {
+    public ShortDrama toEntity(ShortDramaRequest request) {
         SeriesInfo seriesInfo = resolver.resolveSeries(request.seriesName());
         Universe universe = resolver.resolveUniverse(request.universeName());
 
@@ -35,8 +35,8 @@ public class ShortDramaMapper {
         return shortDrama;
     }
 
-    public ShortDramaResponse toResponse (ShortDrama drama) {
-        String seriesName = drama.getSeriesInfo() !=null ? drama.getSeriesInfo().getSeriesName() : null;
+    public ShortDramaResponse toResponse(ShortDrama drama) {
+        String seriesName = drama.getSeriesInfo() != null ? drama.getSeriesInfo().getSeriesName() : null;
         Integer seriesPartNumber = drama.getPartNumber();
 
         String universe = drama.getUniverse() != null
