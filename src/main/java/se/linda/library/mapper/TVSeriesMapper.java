@@ -41,14 +41,10 @@ public class TVSeriesMapper {
     }
 
     public TVSeriesResponse toResponse (TVSeries tvSeries) {
-        String seriesName = tvSeries.getSeriesInfo() != null
-                ? tvSeries.getSeriesInfo().getSeriesName()
-                : null;
+        String seriesName = ItemMapping.seriesNameOf(tvSeries);
         Integer seriesPartNumber = tvSeries.getPartNumber();
 
-        String universe = tvSeries.getUniverse() != null
-                ? tvSeries.getUniverse().getUniverseName()
-                : null;
+        String universe = ItemMapping.universeNameOf(tvSeries);
         return new TVSeriesResponse(tvSeries.getId(), tvSeries.getTitle(),
                 tvSeries.getGenre(), tvSeries.getLanguage(), seriesName, seriesPartNumber,
                 tvSeries.getDirector(), tvSeries.getActors(),
