@@ -3,7 +3,6 @@ package se.linda.library.mapper;
 import org.springframework.stereotype.Component;
 import se.linda.library.dto.request.TVSeriesRequest;
 import se.linda.library.dto.response.TVSeriesResponse;
-import se.linda.library.model.detail.SeriesInfo;
 import se.linda.library.model.detail.Universe;
 import se.linda.library.model.entity.TVSeries;
 import se.linda.library.model.enums.ItemType;
@@ -17,9 +16,7 @@ public class TVSeriesMapper {
         this.resolver = resolver;
     }
 
-
     public TVSeries toEntity (TVSeriesRequest request) {
-        SeriesInfo seriesInfo = resolver.resolveSeries(request.seriesName());
 
         Universe universe = resolver.resolveUniverse(request.universeName());
 
@@ -27,8 +24,6 @@ public class TVSeriesMapper {
         tvSeries.setTitle(request.title());
         tvSeries.setGenre(request.genre());
         tvSeries.setLanguage(request.language());
-        tvSeries.setSeriesInfo(seriesInfo);
-        tvSeries.setPartNumber(request.seriesPartNumber());
         tvSeries.setDirector(request.director());
         tvSeries.setActors(request.actors());
         tvSeries.setMediaFormat(request.mediaFormat());
@@ -41,12 +36,10 @@ public class TVSeriesMapper {
     }
 
     public TVSeriesResponse toResponse (TVSeries tvSeries) {
-        String seriesName = ItemMapping.seriesNameOf(tvSeries);
-        Integer seriesPartNumber = tvSeries.getPartNumber();
 
         String universe = ItemMapping.universeNameOf(tvSeries);
         return new TVSeriesResponse(tvSeries.getId(), tvSeries.getTitle(),
-                tvSeries.getGenre(), tvSeries.getLanguage(), seriesName, seriesPartNumber,
+                tvSeries.getGenre(), tvSeries.getLanguage(),
                 tvSeries.getDirector(), tvSeries.getActors(),
                 tvSeries.getMediaFormat(), universe, tvSeries.getTranslationInfo(), tvSeries.getSynopsis());
     }
